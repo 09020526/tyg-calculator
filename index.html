@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>睡眠障碍认知障碍筛查计算器 | TyG指数模型</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            color: #1e2a3a;
+        }
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+            padding: 24px 28px 32px;
+        }
+        h1 {
+            font-size: 1.7rem;
+            margin: 0 0 0.25rem 0;
+            color: #0f2b3d;
+            border-left: 5px solid #2c7da0;
+            padding-left: 16px;
+        }
+        .sub {
+            color: #4a6a7f;
+            margin-bottom: 28px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-group label {
+            width: 130px;
+            font-weight: 600;
+            color: #1e4a6b;
+        }
+        .form-group input, .form-group select {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            font-size: 1rem;
+            background: #fefefe;
+        }
+        .radio-group {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .radio-group label {
+            width: auto;
+            font-weight: normal;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .tyg-note {
+            font-size: 0.75rem;
+            color: #4a6a7f;
+            margin-top: 8px;
+            margin-left: 0;
+            padding-left: 0;
+            background: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 12px;
+            width: 100%;
+        }
+        hr {
+            margin: 24px 0;
+            border: none;
+            height: 1px;
+            background: #e2e8f0;
+        }
+        .result-box {
+            background: #eef2ff;
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0 16px;
+        }
+        .probability {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #1e4a6b;
+            line-height: 1.2;
+        }
+        .risk-tag {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .btn {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        .btn:hover {
+            background: #1f5e7a;
+            transform: scale(0.98);
+        }
+        .footnote {
+            font-size: 0.7rem;
+            color: #5c6f87;
+            text-align: center;
+            margin-top: 24px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 16px;
+        }
+        .note {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #334155;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 550px) {
+            .container { padding: 18px; }
+            .form-group label { width: 100%; margin-bottom: 4px; }
+            .radio-group { margin-top: 6px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧠 睡眠障碍认知障碍筛查模型</h1>
+    <div class="sub">基于TyG指数 · 列线图数字化工具 | 横断面筛查概率</div>
+
+    <div class="note">
+        📌 根据多因素 logistic 回归模型：<br>
+        筛查概率 = 1 / (1 + e<sup>-logit</sup>)，其中<br>
+        logit = -5.147 + 0.179×年龄 + 0.402×CHO + 0.201×GLU - 6.861×SE + 教育系数 + TyG系数。<br>
+        <strong>睡眠效率SE</strong>：请输入小数（0~1），例如 0.72 表示 72%；也可直接输入百分比（如72），系统自动转换。
+    </div>
+
+    <div class="form-group">
+        <label>📅 年龄 (岁)</label>
+        <input type="number" id="age" value="55" step="1" min="30" max="90">
+    </div>
+    <div class="form-group">
+        <label>🩸 总胆固醇 CHO (mmol/L)</label>
+        <input type="number" id="cho" value="4.8" step="0.1" min="2.0" max="8.0">
+    </div>
+    <div class="form-group">
+        <label>🍬 空腹血糖 GLU (mmol/L)</label>
+        <input type="number" id="glu" value="5.6" step="0.1" min="3.0" max="12.0">
+    </div>
+    <div class="form-group">
+        <label>😴 睡眠效率 SE</label>
+        <input type="text" id="se" value="0.72" placeholder="0.72 或 72%">
+    </div>
+
+    <div class="form-group">
+        <label>🎓 受教育程度</label>
+        <div class="radio-group">
+            <label><input type="radio" name="edu" value="primary" checked> 小学及以下</label>
+            <label><input type="radio" name="edu" value="secondary"> 初高中</label>
+            <label><input type="radio" name="edu" value="university"> 大学</label>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>📈 TyG指数分组</label>
+        <div class="radio-group">
+            <label><input type="radio" name="tyg" value="low" checked> 低TyG组</label>
+            <label><input type="radio" name="tyg" value="middle"> 中TyG组</label>
+            <label><input type="radio" name="tyg" value="high"> 高TyG组</label>
+        </div>
+        <div class="tyg-note">
+            📊 分组定义：低TyG组（TyG指数＜8.70）| 中TyG组（8.71 ≤ TyG指数 ＜ 9.32）| 高TyG组（TyG指数 ≥ 9.32）
+        </div>
+    </div>
+
+    <button class="btn" id="calcBtn">🔍 计算筛查概率</button>
+
+    <div class="result-box" id="resultArea">
+        <div style="font-size:0.9rem; opacity:0.7;">筛查结果</div>
+        <div class="probability" id="probValue">— %</div>
+        <div id="riskText" class="risk-tag">等待输入</div>
+        <div id="logitInfo" style="font-size:0.7rem; margin-top:8px; color:#5c6f87;"></div>
+    </div>
+
+    <div class="footnote">
+        * 本工具基于横断面研究构建（AUC=0.943），用于辅助识别睡眠障碍患者当前合并认知障碍的可能性，不作为独立诊断依据。<br>
+        ** 模型公式来自多因素 logistic 回归，与论文列线图完全一致。
+    </div>
+</div>
+
+<script>
+    // 回归系数（与论文表8完全一致）
+    const INTERCEPT = -5.147;
+    const B_AGE = 0.179;
+    const B_CHO = 0.402;
+    const B_GLU = 0.201;
+    const B_SE = -6.861;
+
+    // 教育程度系数（参照组：小学及以下 = 0）
+    const EDU_COEF = {
+        primary: 0,
+        secondary: -0.998,
+        university: -5.315
+    };
+    // TyG分组系数（参照组：低TyG组 = 0）
+    const TYG_COEF = {
+        low: 0,
+        middle: 1.575,
+        high: 2.390
+    };
+
+    // 解析睡眠效率输入（支持小数或百分比）
+    function parseSE(value) {
+        if (value === undefined || value === null || value === '') return 0.72;
+        let str = String(value).trim();
+        let isPercent = str.includes('%');
+        let numStr = str.replace('%', '');
+        let num = parseFloat(numStr);
+        if (isNaN(num)) return 0.72;
+        if (isPercent) {
+            return Math.min(Math.max(num / 100, 0.2), 0.99);
+        } else {
+            if (num > 1 && num <= 100) {
+                return num / 100;
+            }
+            return Math.min(Math.max(num, 0.2), 0.99);
+        }
+    }
+
+    // 计算概率
+    function computeProbability() {
+        let age = parseFloat(document.getElementById('age').value);
+        if (isNaN(age)) age = 55;
+        age = Math.min(Math.max(age, 30), 90);
+
+        let cho = parseFloat(document.getElementById('cho').value);
+        if (isNaN(cho)) cho = 4.8;
+        cho = Math.min(Math.max(cho, 2.0), 8.0);
+
+        let glu = parseFloat(document.getElementById('glu').value);
+        if (isNaN(glu)) glu = 5.6;
+        glu = Math.min(Math.max(glu, 3.0), 12.0);
+
+        let seRaw = document.getElementById('se').value;
+        let se = parseSE(seRaw);
+
+        let eduValue = document.querySelector('input[name="edu"]:checked').value;
+        let eduCoef = EDU_COEF[eduValue];
+
+        let tygValue = document.querySelector('input[name="tyg"]:checked').value;
+        let tygCoef = TYG_COEF[tygValue];
+
+        let logit = INTERCEPT + B_AGE * age + B_CHO * cho + B_GLU * glu + B_SE * se + eduCoef + tygCoef;
+        let probability = 1 / (1 + Math.exp(-logit));
+        let percent = (probability * 100).toFixed(1);
+
+        return { percent, probability, logit };
+    }
+
+    function updateResult() {
+        try {
+            const { percent, probability, logit } = computeProbability();
+            document.getElementById('probValue').innerText = percent + ' %';
+            let riskLevel = '';
+            let bgColor = '#e0f2e9';
+            let textColor = '#166534';
+            if (probability < 0.3) {
+                riskLevel = '低风险 (筛查概率 <30%)';
+                bgColor = '#e0f2e9';
+                textColor = '#166534';
+            } else if (probability < 0.7) {
+                riskLevel = '中风险 (建议进一步评估)';
+                bgColor = '#fff3e3';
+                textColor = '#b45309';
+            } else {
+                riskLevel = '高风险 (认知障碍可能性大)';
+                bgColor = '#fee2e2';
+                textColor = '#b91c1c';
+            }
+            const riskSpan = document.getElementById('riskText');
+            riskSpan.innerText = riskLevel;
+            riskSpan.style.backgroundColor = bgColor;
+            riskSpan.style.color = textColor;
+            document.getElementById('logitInfo').innerHTML = `logit = ${logit.toFixed(4)}`;
+        } catch (error) {
+            document.getElementById('probValue').innerText = '计算错误';
+            document.getElementById('riskText').innerText = '请检查输入';
+            console.error(error);
+        }
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', updateResult);
+    window.addEventListener('DOMContentLoaded', updateResult);
+</script>
+</body>
+</html>
